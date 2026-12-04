@@ -1,0 +1,6 @@
+# Datos personales: nunca se suben
+*.xlsx
+*.xls
+mis-datos-excel.json
+mis-gastos-copia-*.json
+movimientos-*.csv
