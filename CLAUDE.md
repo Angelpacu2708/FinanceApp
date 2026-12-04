@@ -18,6 +18,7 @@ Abrir http://localhost:8000 (no funciona con doble clic en `index.html`).
 | `docs/js/router.js` | `fnGoToView(sView)` y `fnRender()`; las vistas se registran con `fnRegisterViews` |
 | `docs/js/store.js` | Estado en `localStorage` (clave `finanzas.v1`), `fnNormalizeState`, `MOVEMENT_TYPE` y cálculos puros: `fnCalculatePlan`, `fnCalculateMonthSummary`, `fnFutureValue` |
 | `docs/js/defaults.js` | Estado inicial con importes a 0 (es público: nunca poner datos reales) |
+| `docs/js/homeLink.js` | Enlace "Inicio" a la página principal; solo si la app está instalada o se llegó desde allí. `router.js` lo pinta encima de cada vista |
 | `docs/js/sheet.js` | Diálogo de añadir/editar movimiento y sus acciones |
 | `docs/js/backup.js` | Exportar JSON/CSV e importar copia |
 | `docs/js/views/month.js` | Vista `mes`: resumen, sobres, gráfica de 6 meses |

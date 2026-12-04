@@ -1,4 +1,5 @@
 import { oApp } from './appState.js';
+import { fnRenderHomeLink } from './homeLink.js';
 
 // Navegación entre vistas. Las vistas se registran desde app.js para que
 // este módulo no dependa de ellas (las vistas sí importan fnRender()).
@@ -26,5 +27,5 @@ export function fnGoToView(sView) {
 }
 
 export function fnRender() {
-  elView.innerHTML = oViewRenderers[oApp.view]();
+  elView.innerHTML = fnRenderHomeLink() + oViewRenderers[oApp.view]();
 }
