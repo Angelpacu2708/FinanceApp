@@ -1,6 +1,6 @@
 # FinanceApp ("Mis gastos")
 
-PWA para controlar gastos mensuales, basada en `Finanzas_personales.xlsx`. JavaScript puro con módulos ES, sin compilación ni dependencias. Se publica con GitHub Pages desde `docs/`.
+PWA para controlar gastos mensuales, basada en `Finanzas_personales.xlsx`. JavaScript puro con módulos ES, sin compilación. Única dependencia: Tesseract.js desde CDN para escanear tickets (`ocr.js`). Se publica con GitHub Pages desde `docs/`.
 
 ## Ejecutar
 ```powershell
@@ -19,7 +19,9 @@ Abrir http://localhost:8000 (no funciona con doble clic en `index.html`).
 | `docs/js/store.js` | Estado en `localStorage` (clave `finanzas.v1`), `fnNormalizeState`, `MOVEMENT_TYPE` y cálculos puros: `fnCalculatePlan`, `fnCalculateMonthSummary`, `fnFutureValue` |
 | `docs/js/defaults.js` | Estado inicial con importes a 0 (es público: nunca poner datos reales) |
 | `docs/js/homeLink.js` | Enlace "Inicio" a la página principal; solo si la app está instalada o se llegó desde allí. `router.js` lo pinta encima de cada vista |
-| `docs/js/sheet.js` | Diálogo de añadir/editar movimiento y sus acciones |
+| `docs/js/sheet.js` | Diálogo de añadir/editar movimiento y sus acciones, incluido el botón "Escanear ticket" |
+| `docs/js/ocr.js` | OCR en el dispositivo con Tesseract.js (se carga del CDN jsDelivr, versión fija, solo al escanear): `fnRecognizeText` |
+| `docs/js/receiptParser.js` | Lógica pura del ticket: `fnParseReceipt` (total, fecha, comercio) y `fnFindLastExpenseByNote` (propone sobre) |
 | `docs/js/backup.js` | Exportar JSON/CSV e importar copia |
 | `docs/js/views/month.js` | Vista `mes`: resumen, sobres, gráfica de 6 meses |
 | `docs/js/views/movements.js` | Vista `movimientos`: lista por día y filtro |

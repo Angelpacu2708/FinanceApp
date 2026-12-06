@@ -1,6 +1,6 @@
 // Guarda la app en caché para que funcione sin conexión.
 // Sube el número de versión cada vez que cambies algún archivo.
-const CACHE_NAME = 'mis-gastos-v4';
+const CACHE_NAME = 'mis-gastos-v5';
 const CACHED_FILES = [
   './',
   './index.html',
@@ -11,6 +11,8 @@ const CACHED_FILES = [
   './js/homeLink.js',
   './js/sheet.js',
   './js/backup.js',
+  './js/ocr.js',
+  './js/receiptParser.js',
   './js/store.js',
   './js/defaults.js',
   './js/utils/format.js',

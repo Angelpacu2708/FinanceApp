@@ -7,12 +7,19 @@ import {
   fnGetTodayISO, fnGetCurrentMonthKey, fnGetDaysInMonth,
 } from './utils/format.js';
 import { fnShowToast } from './utils/toast.js';
+import { ICON_CAMERA } from './utils/icons.js';
+import { fnRecognizeText } from './ocr.js';
+import { fnParseReceipt, fnFindLastExpenseByNote } from './receiptParser.js';
 
 const elSheet = document.getElementById('sheet');
 const FOCUS_DELAY_MS = 60; // espera a que se abra el diálogo antes de enfocar el importe
+const SCAN_IDLE_TEXT = 'Escanear ticket';
+const SCAN_PREPARING_TEXT = 'Preparando lector…';
+const SCAN_ERROR_TEXT = 'No se ha podido leer el ticket. Revisa la conexión.';
 
 // Copia de trabajo del movimiento mientras la hoja está abierta (amountText guarda el importe tal como se escribe)
 let oDraft = null;
+let bIsScanning = false; // hay un ticket leyéndose (puede tardar unos segundos)
 
 export function fnOpenSheet(oMovement, sPresetCategoryId) {
   oDraft = oMovement
@@ -71,6 +78,8 @@ function fnRenderSheet() {
       </label>
       <p class="err" id="amount-err" hidden>Escribe un importe mayor que 0.</p>
 
+      ${oDraft.id || bIsIncome ? '' : fnRenderScanButton()}
+
       <label class="fld">
         <span>Concepto</span>
         <input id="note" name="note" placeholder="${bIsIncome ? 'Venta en Wallapop' : 'Me voy a cenar'}" value="${fnEscapeHtml(oDraft.note)}" autocomplete="off" maxlength="80">
@@ -114,6 +123,53 @@ function fnRenderExpenseFields() {
           <button type="button" class="btn small ghost" data-action="add-tag">Añadir</button>
         </div>
       </fieldset>`;
+}
+
+// Botón para hacer o elegir la foto de un ticket (solo al añadir un gasto)
+function fnRenderScanButton() {
+  return `
+      <label class="btn small ghost scan-btn">
+        ${ICON_CAMERA}<span id="scan-status">${bIsScanning ? SCAN_PREPARING_TEXT : SCAN_IDLE_TEXT}</span>
+        <input id="receipt-file" type="file" accept="image/*" class="sr" ${bIsScanning ? 'disabled' : ''}>
+      </label>`;
+}
+
+function fnSetScanning(bScanning, sStatusText) {
+  bIsScanning = bScanning;
+  const elStatus = elSheet.querySelector('#scan-status'); if (elStatus) elStatus.textContent = sStatusText;
+  const elFile = elSheet.querySelector('#receipt-file'); if (elFile) elFile.disabled = bScanning;
+}
+
+async function fnScanReceipt(oFile) {
+  if (!oFile || bIsScanning) return;
+  const oScannedDraft = oDraft;
+  fnSetScanning(true, SCAN_PREPARING_TEXT);
+  let oReceipt = null;
+  try {
+    const sText = await fnRecognizeText(oFile, (nProgress) => fnSetScanning(true, `Leyendo ticket… ${Math.round(nProgress * 100)} %`));
+    oReceipt = fnParseReceipt(sText, fnGetTodayISO());
+  } catch (oError) {
+    console.error(oError);
+    fnShowToast(SCAN_ERROR_TEXT);
+  }
+  fnSetScanning(false, SCAN_IDLE_TEXT);
+  // Si mientras tanto se cerró la hoja o se abrió otra, el resultado ya no sirve
+  if (oReceipt && oDraft === oScannedDraft && elSheet.open) fnApplyReceipt(oReceipt);
+}
+
+// Rellena la hoja con lo leído; el sobre se propone según el último gasto con el mismo concepto
+function fnApplyReceipt(oReceipt) {
+  fnSyncDraft();
+  if (oReceipt.amount) oDraft.amountText = fnFormatNumberInput(oReceipt.amount);
+  if (oReceipt.date) oDraft.date = oReceipt.date;
+  if (oReceipt.merchant && !oDraft.note.trim()) oDraft.note = oReceipt.merchant;
+  const oPreviousExpense = fnFindLastExpenseByNote(oApp.state.movements, oDraft.note);
+  if (oPreviousExpense && fnFindCategory(oPreviousExpense.categoryId)) {
+    oDraft.categoryId = oPreviousExpense.categoryId;
+    oDraft.tag = oPreviousExpense.tag || '';
+  }
+  fnRenderSheet();
+  fnShowToast(oReceipt.amount ? `Leído ${fnFormatMoney(oReceipt.amount)}: revísalo y elige el sobre` : 'No he encontrado el total: escríbelo a mano');
 }
 
 // Guarda lo escrito antes de volver a pintar la hoja
@@ -210,6 +266,11 @@ export function fnBindSheetEvents() {
   });
   elSheet.addEventListener('input', (oEvent) => {
     if (oEvent.target.id === 'amount') elSheet.querySelector('#amount-err').hidden = true;
+  });
+  elSheet.addEventListener('change', (oEvent) => {
+    if (oEvent.target.id !== 'receipt-file') return;
+    fnScanReceipt(oEvent.target.files[0]);
+    oEvent.target.value = ''; // permite volver a elegir la misma foto
   });
   // Cerrar al tocar fuera de la hoja
   elSheet.addEventListener('click', (oEvent) => { if (oEvent.target === elSheet) elSheet.close(); });

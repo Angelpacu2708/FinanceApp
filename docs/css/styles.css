@@ -392,6 +392,10 @@ dialog#sheet::backdrop { background: rgba(8, 16, 13, 0.45); }
 .amount-big input:focus { outline: none; }
 .amount-big .sign, .amount-big .unit { color: var(--ink-3); width: auto; }
 .err { color: var(--critical); text-align: center; font-size: 14px; margin-top: -10px; }
+/* Escanear ticket: la etiqueta hace de botón y abre el selector de foto */
+.scan-btn { justify-self: center; cursor: pointer; }
+.scan-btn:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+.scan-btn:has(input:disabled) { opacity: 0.6; cursor: progress; }
 
 .fld { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
 .fld > span, .fld > legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; margin-bottom: 6px; }
